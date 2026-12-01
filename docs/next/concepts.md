@@ -51,6 +51,12 @@ while used, besides the ones it keeps online for others (pinned, the person's ow
 an engine in hundreds of spaces holds them all and keeps a few dozen open. A site in a browser gets a
 handle on its own space only (`hg.scope()`).
 
+The slots (about `maxAnnounced` announced topics, the same spaces kept open) go in one order: pinned, own, then
+the spaces the app ranked with `hg.setSeedRank` (lowest first), then the rest by last use. `null` takes a space
+out of the slots unless it is in use. The same function orders both the announced topics and the kept-open set
+(`lib/seed-rank.js`), so they agree. A rank change moves topics between announcing and only looking, and asks
+the DHT for nothing when no topic moves.
+
 ## Records
 
 Everything people write is a **record** of a type your app declares (`post`, `comment`, `vote`…). Each
