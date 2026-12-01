@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### 2026-12-01: seed rank, the app says which spaces get an announce slot (spec 036)
+
+`hg.setSeedRank(key, rank | null)`: the app orders the announce slots and the kept-open set (pinned, own,
+then ranked lowest first, then the rest by last use); `null` keeps a space out unless pinned, own or in use. One
+function (`lib/seed-rank.js`) orders both, replacing `rank` in `lib/network.js` and `seedRank` in `lib/index.js`.
+A circle space now counts as pinned for the announce slots too (it already did for the kept-open set).
+Spec: `specs/036-seed-rank/spec.md`.
+
 ### 2026-11-21: private records are padded
 
 A private space's records (and the personal space's, and circles') are padded before the core encrypts them:

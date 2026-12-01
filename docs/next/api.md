@@ -213,7 +213,18 @@ const release = await forum.hold()     // keep it open (a page showing it); rele
 await hg.pin(key)              // a bookmark: kept open and online, on every device of the person
 await hg.unpin(key)
 hg.pinned()                    // [key]
+hg.setSeedRank(key, 3)         // the app's order for the slots: lower first; null: never announced (see below)
 ```
+
+**Seed rank.** A device announces at most `maxAnnounced` topics, and an app that holds spaces for other
+people knows which matter more (a space it mirrors, one that is rare) than the engine can. `hg.setSeedRank(key,
+rank)` sets it for a top space (a sub-space takes its top space's rank; `key` may be a space not held yet).
+Order of the slots and of the kept-open set, one for both: pinned and circle spaces, the person's own, spaces
+with a rank (lowest first), the rest (most recently used first); inside a rank, most recently used first. `null`:
+not for announcing, so no slot and not kept open, unless it is pinned, own or in use now (it looks for peers
+while in use). `undefined` forgets the rank. In memory only: set it at each start and when the policy changes;
+a change re-ranks at once, and a topic that leaves the slots only looks for peers. Circle holding is not
+counted against the slots. Throws a `TypeError` for a rank that is not a number, `null` or `undefined`.
 
 Live views, `on(...)` listeners and app protocols keep their space open. A closed space's `peers()` is
 `[]`; `name` and `parent` read without opening it.

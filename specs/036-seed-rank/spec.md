@@ -42,3 +42,15 @@ Re-ranking with 200 spaces on a rank change: time and DHT requests (must add non
 ## Out of scope
 
 How the app computes a rank (SwarmFS 011: from its mode and the space's health); the seeder count itself (032).
+
+## Notes from the build
+
+- Spec 032 is a written spec only, not built: no seeder count, no app-kept flag. 036 builds the rank input and the
+  shared order (`lib/seed-rank.js`); the order is pinned/circle, own, ranked, rest, then most recently used. 032 adds
+  its app-kept flag to the first tier and its seeder count as the tie-break before last use, in that one function.
+- Decided: `setSeedRank(key, undefined)` forgets a rank (not in the spec). An invalid rank throws a `TypeError`.
+- Decided: "in use" for `null` is `space._inUse`; a re-rank runs when a rank is set, not when a space stops being
+  in use, so a `null` space that was in use keeps its slot until the next join or rank change.
+- Decided: the announce order now treats a circle space like a pinned one, as the seeded set already did (one
+  function, FR-006).
+- Perf: `perf/scenarios/seedrank.mjs` (200 spaces).
