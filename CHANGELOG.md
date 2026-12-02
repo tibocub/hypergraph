@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### 2026-12-03: scoped parents may be strings
+
+`scoped: { parent }` may name a `string` field as well as a `link`: a record id, the space key (or empty) for
+the top, or any other string (a bin) that ends the chain with no rule above it. Types already declared
+`scoped` are unchanged; a space can't switch a type to `scoped` later (the type-conflict check stays).
+
 ### 2026-12-02: folder write rules and record history (spec 037)
 
 Types can be declared `scoped: { parent: 'field' }`; `space.setRule(folder, { minRole, members })` sets who
