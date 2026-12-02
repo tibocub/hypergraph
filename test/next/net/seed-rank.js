@@ -61,3 +61,19 @@ test('the announced set follows the app\'s ranks, and moves when a rank changes'
   t.is(announced().length, RANKED, 'its slot went to the next')
   void mine
 })
+
+test('a space ranked null is announced only while it is in use', { timeout: 120000 }, async (t) => {
+  const a = await open(t, { label: 'a' })
+  const b = await open(t, { label: 'b', bootstrap: a._network.bootstrap, maxAnnounced: 8 })
+  await a.connectToSwarm()
+  await b.connectToSwarm()
+  const s = await b.redeemInvite(await (await a.createSpace({ name: 'quiet' })).createInvite())
+  const announced = () => b._network.announced.has(s.hex)
+  t.ok(announced(), 'a joined space takes a free slot')
+  b.setSeedRank(s.key, null)
+  t.absent(announced(), 'null: it leaves')
+  s._use()
+  t.ok(announced(), 'in use: it takes a slot again')
+  s._unuse()
+  t.absent(announced(), 'use over: it leaves at once, not at the next rank change')
+})
