@@ -229,6 +229,15 @@ decision. Hidden and flagged records stay listable by moderators however old (`m
 a record like any other (others see its author wrote one), but what it points at and why are sealed to
 the devices of the moderators of that moment. A moderator appointed later doesn't read earlier reports.
 
+**Folder rules** narrow who writes in part of a tree. A type declared `scoped` says which link field holds
+its parent; a decision sets the rule of a record (a folder), and it holds for it and everything below,
+the nearest one up the chain winning, the roles of the space when none. Owners and admins always write.
+Every member's gate reads the rules the same way, so a modified peer's write in a closed folder is ignored
+everywhere. Records are not ordered against decisions, so a rule decision records, like a cut, how much of
+each log its maker held: a write below that point is judged by the earlier rule, one after it by the
+new one. History is never rewritten. A folder not held yet makes the verdict wait; it is never granted
+because the chain is missing. See [api.md](api.md#folder-rules-who-writes-where).
+
 ## Readers enforce
 
 Every member checks what it receives **before keeping, indexing or passing it on**: that a log belongs

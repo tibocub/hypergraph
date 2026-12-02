@@ -141,7 +141,8 @@ modified app pointing elsewhere is kept with that link ignored (the field reads 
 `index: [['forum', 'stamp']]` adds a query by field (`where`; records with no value in those fields aren't in it). `editable` says who may edit a record
 besides its author: `'author'` (the default), `'members'` (any member), or `{ permission }` (members whose
 role has that permission, e.g. one you define with `defineRole`; see [Shared editing](#shared-editing)).
-`put` says who may write one: `'members'` (the default: anyone who may write) or `{ permission }`, your
+`scoped: { parent: 'field' }` puts the type in a tree whose per-folder write rules `setRule` sets
+([Folder rules](#folder-rules-who-writes-where)). `put` says who may write one: `'members'` (the default: anyone who may write) or `{ permission }`, your
 app's or hypergraph's own (`'decide'`: the owner and admins; `'moderate'`: moderators up). Anyone else's
 `put` throws `NOT_ALLOWED`; one from a modified app is in no list, count or sum, and `get` gives
 `record: null`. Losing the permission works like losing an edit permission: what they put up to the cut
@@ -521,6 +522,54 @@ const { items } = await forum.reports()                           // moderators:
                                                                   //   [{ id, by, reason, stamp }] }]
 await forum.moderateAction('remove', items[0].reports[0])         // dismiss a report
 ```
+
+### Folder rules: who writes where
+
+For a tree (files and folders), declare the type `scoped` and say which link field holds the parent:
+
+```js
+const types = { file: { fields: { name: 'string', parent: 'link' }, links: { parent: ['file'] },
+                        editable: 'members', scoped: { parent: 'parent' } } }   // no parent: the top
+
+await space.setRule(policies, { minRole: 'admin' })              // only admins write in /Policies and below
+await space.setRule(projectA, { minRole: 'guest', members: [{ identity: alice, write: true }] })
+await space.setRule(policies, {})                                // removes the rule
+await space.setRule(null, { minRole: 'member' })                 // the top (the whole space)
+
+await space.getRule(policies)             // { minRole, members: [{ identity, write }] } | null: set on that folder
+await space.getEffectiveRule(file)        // the one that applies: { scope, minRole, members } | null
+await space.canWrite(identity, folder)    // may they write in it (edit it, put below it)? grey the UI out
+await space.recordHistory(file)           // [{ kind: 'edit' | 'put', author, device, stamp, counts, values }], newest first
+```
+
+A rule says who writes in that folder, its records and everything below. The nearest rule up the parent
+chain decides, the space's own roles when none. `minRole` is the lowest role (by rank: owner, admin, moderator,
+member, guest; a role you defined ranks as a member); a `members` entry beats `minRole` for that identity,
+both ways. A rule that names only members leaves everyone else to the next rule up. **Owners and admins
+always write everywhere**, and a rule never gives what the member's role doesn't (no `post`: no write).
+Only who may `decide` sets a rule (`NOT_ALLOWED` otherwise). It is for writes only; every member still
+reads the whole space, so a folder some people must not read is a space of its own.
+
+What it covers, for types declared `scoped`: a `put` (write in the folder it names), an `edit` and a `del`
+(write at the record, and above it), and a changed parent, a move (also write at the destination; moving
+to and from a bin folder follows). An admin's `edit` of someone else's record counts, so a restore is an
+edit (`edit(file, history[n].values)`). Refused calls throw `NOT_ALLOWED`; a `put` or an edit a modified
+app wrote anyway is ignored by every honest member (the record is in no list, `get` gives `record: null`).
+A rule counts for writes made **after** it, in each member's order of writing (the decision records how
+much of each log the admin had): older writes stand; nothing is rewritten. Types not declared `scoped` are
+not touched by rules.
+
+A folder not held here yet (a record up the chain): its verdict waits, nothing is shown or applied on
+the strength of a missing chain, and it settles when the folder arrives. A parent chain that loops, or
+runs deeper than 64 folders, counts as having no rule above the break. A parent chain through a record
+whose content was dropped here (a storage budget) waits too.
+
+`recordHistory(id)` reads a record's versions, newest first, in the order every member reads them (`stamp`):
+the put and each edit, with `author` (identity), `device`, the fields as of that version in `values`
+(`{}` where its content isn't held), and `counts`: whether the version counts under the type's `editable`
+rule and the folder rules (`false`: refused, kept for the record). `NOT_FOUND` when no version is held,
+`NOT_ALLOWED` in a private space that hides its history (`setHistory('hidden')`). For a subtree as of a
+time, read each record's history and keep the last version whose `stamp` is not after it.
 
 Built-in roles: `owner` (everything, your app's permissions included), `admin` (members, roles, invites,
 moderation), `moderator` (moderation), `member` and `guest` (writing). Owners and admins give roles below
