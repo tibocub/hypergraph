@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### 2026-12-02: folder write rules and record history (spec 037)
+
+Types can be declared `scoped: { parent: 'field' }`; `space.setRule(folder, { minRole, members })` sets who
+may write in a folder and below it (nearest rule wins; owners and admins always write; a move needs write at
+both ends; a rule counts for writes made after it). New: `getRule`, `getEffectiveRule`, `canWrite`,
+`recordHistory`. A new decision, `scope/rule`: **members must update together**, an older build ignores it
+and would let writes the rule refuses. A record flag (`FORBIDDEN`) marks puts the rules refused: the index of
+an existing space needs no rebuild (it only applies to scoped types). Spec: `specs/037-scoped-permissions/spec.md`.
+
 ### 2026-12-01: seed rank, the app says which spaces get an announce slot (spec 036)
 
 `hg.setSeedRank(key, rank | null)`: the app orders the announce slots and the kept-open set (pinned, own,
