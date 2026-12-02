@@ -525,7 +525,7 @@ await forum.moderateAction('remove', items[0].reports[0])         // dismiss a r
 
 ### Folder rules: who writes where
 
-For a tree (files and folders), declare the type `scoped` and say which link field holds the parent:
+For a tree (files and folders), declare the type `scoped` and say which link or string field holds the parent:
 
 ```js
 const types = { file: { fields: { name: 'string', parent: 'link' }, links: { parent: ['file'] },
@@ -558,6 +558,11 @@ app wrote anyway is ignored by every honest member (the record is in no list, `g
 A rule counts for writes made **after** it, in each member's order of writing (the decision records how
 much of each log the admin had): older writes stand; nothing is rewritten. Types not declared `scoped` are
 not touched by rules.
+
+A `string` parent field holds a record id (z32), the space's key (z32 or hex) or nothing for the top, or any
+other string, such as `'bin'`: that ends the chain there, with no rule above it (the space's roles decide), so
+a move into or out of a bin needs write at the other end only. A record whose parent is a bin still answers
+to its own rule.
 
 A folder not held here yet (a record up the chain): its verdict waits, nothing is shown or applied on
 the strength of a missing chain, and it settles when the folder arrives. A parent chain that loops, or

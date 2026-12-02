@@ -107,6 +107,13 @@ against the parent the record had after the earlier allowed edits, so every peer
 changes arrived in. A put is judged once, at its own place (its original parent, the version in force at its
 seq): a later move or rule doesn't change it.
 
+**String parents (follow-up)**: `scoped.parent` may name a string field (SwarmFS keeps `parent` as a string).
+Its value is read by `parentOfValue`: a record id (z32) is a folder; empty or the space key (z32 or hex) is
+the top; anything else (`'bin'`, another key, junk) is `BREAK`, which ends the walk as "no rule above" (the
+roles decide, like a cycle or depth break), after the record's own and earlier nodes' rules. A move
+into or out of a bin therefore needs write at the other end only. The type-conflict check is unchanged: no
+in-place upgrade of a space's type to `scoped` or to another parent field.
+
 **FR-005**: edit history already existed only as `inspect({ record })` (a debugging view, "its shape may
 change": versions with author, device, stamp, decoded fields, `counts`). Added `recordHistory(id)` on top of
 it (newest first, `counts` now follows the folder rules), `NOT_ALLOWED` under `setHistory('hidden')`. No
