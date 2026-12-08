@@ -38,7 +38,7 @@ know about hypergraph. Nothing consumes HyperBBS.
 |---|---|---|
 | **hypergraph** | P2P graph database — entities, relations, tags, content, multi-writer contexts (Autobase), roles/permissions, encrypted read-scopes. The shared data + identity + permission substrate. | Holepunch stack only |
 | **HyperMD** | Document format (`.hmd`) — Markdown + directives (`:::query`, `:::script`) for layout, data views, sandboxed scripting | (standalone) |
-| **HyperBBS** | Terminal-first P2P browser. A "hypersite" *is* a hypergraph graph; visiting one = replicating it. Renders HyperMD via OpenTUI. **Paused (2026-10-07): its successor is HyperBrowser (codename), the same vision in a web UI — a local Node program plus a browser tab first, a Pear app (desktop, mobile) later; its own repo, built on hypergraph's new core (spec 011). OpenTUI was too unstable under Node.js.** Not to be moved onto `hypergraph/v2`; its suite still runs after v1 changes while it is here. | hypergraph, HyperMD |
+| **HyperBBS** | Terminal-first P2P browser. A "hypersite" *is* a hypergraph graph; visiting one = replicating it. Renders HyperMD via OpenTUI. **Paused (2026-10-07): its successor is Hyperscape (codename), the same vision in a web UI — a local Node program plus a browser tab first, a Pear app (desktop, mobile) later; its own repo, built on hypergraph's new core (spec 011). OpenTUI was too unstable under Node.js.** Not to be moved onto `hypergraph/v2`; its suite still runs after v1 changes while it is here. | hypergraph, HyperMD |
 | **hyperDNS** | Federated naming — `name@authority` resolves to addresses without a central registry. An authority is a trust/moderation boundary, not a global namespace. | hypergraph |
 | **SwarmFS** | P2P filesystem — being rewritten: folders and files are records in hypergraph spaces (new core, spec 011), file bytes move through **swarmwire** (`../swarmwire`, package `swarmwire-lib`, live branch `main`; app contract `docs/contract.md`: content-addressed, verified transfer of files served in place; SwarmFS uses it with no DHT announce, over hypergraph's member streams, serving on demand via `resolve(root)`). First version: two devices, one identity. **The rewrite is github.com/tibocub/SwarmFS; the old code is github.com/tibocub/SwarmFS-old, reference only.** | hypergraph (new core), swarmwire |
 
@@ -49,7 +49,7 @@ Side by side in one parent folder (the `file:../<repo>` links need it):
 ```
 hypergraph/     ← the hub
 HyperBBS/
-HyperBrowser/
+Hyperscape/
 HyperMD/
 hyperDNS/
 SwarmFS/
@@ -149,9 +149,9 @@ silent rather than loud.
 ## Long-term direction
 
 The through-line: **a serverless web stack.** Naming (hyperDNS) + data and permissions
-(hypergraph) + documents (HyperMD) + files (SwarmFS), browsed through **HyperBrowser** (own repo,
+(hypergraph) + documents (HyperMD) + files (SwarmFS), browsed through **Hyperscape** (own repo,
 not started; a web UI on Pear) — with no servers anywhere, only peers. HyperBBS, the terminal
-client, is paused. The final app's design: `docs/decisions.md`, "The final app: HyperBrowser".
+client, is paused. The final app's design: `docs/decisions.md`, "The final app: Hyperscape".
 
 Per-project direction, and how firm it is:
 
@@ -171,7 +171,7 @@ Per-project direction, and how firm it is:
   Its needs reach hypergraph and swarmwire only through `specs/requests-to-*.md`.
   *(Documented: `specs/001-personal-sync/spec.md` and `specs/002-always-on/spec.md`, later stories)*
   Since hypergraph spec 015 (2026-11): its spaces record their types (apply-time: SwarmFS peers on an
-  older hypergraph don't apply them); on a shared engine (HyperBrowser), types it puts in the personal
+  older hypergraph don't apply them); on a shared engine (Hyperscape), types it puts in the personal
   space must be prefixed (`held` → `swarmfs/held`), since every app shares that one space's names.
   Since hypergraph spec 016 (2026-11, apply-time + wire): public spaces (`settings/set { public }`) and the
   space channel renamed `hypergraph/space/2` (log lists settled by key ranges): a SwarmFS on an older hypergraph
